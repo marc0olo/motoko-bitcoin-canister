@@ -1,0 +1,17 @@
+[package]
+name = "bitcoin-canister"
+version = "0.1.0"
+description = "Motoko bindings for the ICP Bitcoin canister — typed actor, default canister IDs, and all Candid API types"
+repository = "https://github.com/marc0olo/motoko-bitcoin-canister"
+keywords = [ "bitcoin", "canister", "icp", "blockchain" ]
+license = "Apache-2.0"
+
+[dependencies]
+core = "2.5.0"
+
+[dev-dependencies]
+test = "2.1.2"
+
+[toolchain]
+moc = "1.9.0"
+wasmtime = "27.0.0"
