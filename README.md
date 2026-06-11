@@ -11,11 +11,11 @@ mops add bitcoin-canister
 ## Quick start
 
 ```motoko
-import Canister "mo:bitcoin-canister/Canister";
+import Bitcoin "mo:bitcoin-canister/Bitcoin";
 import Types "mo:bitcoin-canister/Types";
 
 // 1. Get the Bitcoin actor for the desired network.
-let bitcoin = Canister.createActor(#testnet);
+let bitcoin = Bitcoin.createActor(#testnet);
 
 // 2. Retrieve the current fee schedule (always prefer this over hardcoded values).
 let config = await bitcoin.get_config();
@@ -42,7 +42,7 @@ let balance : Types.Satoshi = await bitcoin.bitcoin_get_balance({
 For custom deployments, supply the principal directly:
 
 ```motoko
-let bitcoin = actor("your-canister-id") : Canister.Bitcoin;
+let bitcoin = actor("your-canister-id") : Bitcoin.Service;
 ```
 
 ## API methods

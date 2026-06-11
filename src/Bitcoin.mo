@@ -19,9 +19,9 @@ module {
   ///
   /// For a custom deployment use:
   /// ```motoko
-  /// actor("your-canister-id") : Canister.Bitcoin
+  /// actor("your-canister-id") : Bitcoin.Service
   /// ```
-  public type Bitcoin = actor {
+  public type Service = actor {
     /// Returns the balance of a Bitcoin address (update call).
     bitcoin_get_balance : (Types.GetBalanceRequest) -> async Types.Satoshi;
 
@@ -60,22 +60,22 @@ module {
   /// well-known, default canister IDs.
   ///
   /// ```motoko
-  /// let bitcoin = Canister.createActor(#testnet);
+  /// let bitcoin = Bitcoin.createActor(#testnet);
   /// let config = await bitcoin.get_config();
   /// let fees = config.fees;
   /// ```
   ///
   /// For custom deployments supply the principal directly:
   /// ```motoko
-  /// let bitcoin = actor("your-id") : Canister.Bitcoin;
+  /// let bitcoin = actor("your-id") : Bitcoin.Service;
   /// ```
-  public func createActor(network : Types.Network) : Bitcoin {
+  public func createActor(network : Types.Network) : Service {
     let id = switch network {
       case (#mainnet) MAINNET_CANISTER_ID;
       case (#testnet) TESTNET_CANISTER_ID;
       case (#regtest) REGTEST_CANISTER_ID;
     };
-    actor (id) : Bitcoin;
+    actor (id) : Service;
   };
 
 };
