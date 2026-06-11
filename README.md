@@ -17,17 +17,38 @@ import Types "mo:bitcoin-canister/Types";
 // 1. Get the Bitcoin actor for the desired network.
 let bitcoin = Bitcoin.createActor(#testnet);
 
-// 2. Retrieve the current fee schedule (always prefer this over hardcoded values).
-let config = await bitcoin.get_config();
-let fees = config.fees;
+// 2. Retrieve the current fee schedule once and reuse it.
+//    Fees are admin-configurable — always read them at runtime.
+let fees = (await bitcoin.get_config()).fees;
 
-// 3. Query the balance for an address.
-let balance : Types.Satoshi = await bitcoin.bitcoin_get_balance({
-  network = #testnet;
-  address = "tb1q...";
-  min_confirmations = ?6;
-});
+// 3. Attach the exact fee for each call using Motoko's (with cycles = N) syntax.
+let balance : Types.Satoshi = await (with cycles = fees.get_balance)
+  bitcoin.bitcoin_get_balance({
+    network = #testnet;
+    address = "tb1q...";
+    min_confirmations = ?6;
+  });
+
+let utxos : Types.GetUtxosResponse = await (with cycles = fees.get_utxos_base)
+  bitcoin.bitcoin_get_utxos({
+    network = #testnet;
+    address = "tb1q...";
+    filter = null;
+  });
+
+let percentiles : [Types.MillisatoshiPerByte] = await (with cycles = fees.get_current_fee_percentiles)
+  bitcoin.bitcoin_get_current_fee_percentiles({ network = #testnet });
 ```
+
+The `fees` record from `get_config()` maps directly to each API method:
+
+| Method | Fee field |
+|--------|-----------|
+| `bitcoin_get_balance` | `fees.get_balance` |
+| `bitcoin_get_utxos` | `fees.get_utxos_base` |
+| `bitcoin_get_current_fee_percentiles` | `fees.get_current_fee_percentiles` |
+| `bitcoin_get_block_headers` | `fees.get_block_headers_base` |
+| `bitcoin_send_transaction` | `fees.send_transaction_base` + `fees.send_transaction_per_byte × tx_size` |
 
 ## Default canister IDs
 
@@ -62,9 +83,9 @@ let bitcoin = actor("your-canister-id") : Bitcoin.Service;
 
 ## Cycle costs
 
-Cycle costs are dynamic and can change over time. Always call `get_config()` and
-read the returned `fees` record before estimating how many cycles to attach to
-a call.
+Cycle costs are admin-configurable and can change. Always read them at runtime
+via `get_config()` as shown in the quick start above. For `bitcoin_send_transaction`
+the total cost is `fees.send_transaction_base + fees.send_transaction_per_byte × tx_size_bytes`.
 
 ## Related links
 
